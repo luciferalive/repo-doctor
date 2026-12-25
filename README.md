@@ -18,6 +18,10 @@ repo-doctor — /home/you/my-project
 Health score: 62/100
 ```
 
+Here’s what `repo-doctor .` reported when run on [this project at 79ed655](https://github.com/luciferalive/repo-doctor/tree/79ed655).
+
+![Terminal output showing all nine repository checks passing for a health score of 100/100](docs/repo-doctor.png)
+
 ## Install
 
 ```bash
