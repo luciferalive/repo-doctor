@@ -21,7 +21,7 @@ def build_parser() -> argparse.ArgumentParser:
         description="Check how healthy and contributor-friendly a repo is.",
     )
     p.add_argument("path", nargs="?", default=".", help="repo to check (default: current dir)")
-    p.add_argument("--format", choices=["text", "json"], default="text")
+    p.add_argument("--format", choices=["text", "json", "markdown"], default="text")
     p.add_argument("--only", action="append", metavar="ID", help="run only this check (repeatable)")
     p.add_argument("--skip", action="append", metavar="ID", help="skip this check (repeatable)")
     p.add_argument("--min-score", type=int, default=0, metavar="N",
@@ -46,6 +46,23 @@ def _render_text(results, total: int, color: bool) -> str:
     return "\n".join(lines)
 
 
+def _render_markdown(results, total: int) -> str:
+    """Render a pasteable GitHub table without the local checkout path."""
+    def cell(text: str) -> str:
+        return " ".join(text.splitlines()).replace("\\", "\\\\").replace("|", "\\|")
+
+    lines = [
+        f"## Health score: {total}/100",
+        "",
+        "| Status | Check | Result | Suggestion |",
+        "| --- | --- | --- | --- |",
+    ]
+    for r in results:
+        hint = r.hint if r.hint and r.status != PASS else ""
+        lines.append(f"| {r.status.upper()} | {cell(r.title)} | {cell(r.message)} | {cell(hint)} |")
+    return "\n".join(lines)
+
+
 def main(argv=None) -> int:
     args = build_parser().parse_args(argv)
 
@@ -66,6 +83,8 @@ def main(argv=None) -> int:
     if args.format == "json":
         print(json.dumps({"path": str(root), "score": total,
                           "results": [r.to_dict() for r in results]}, indent=2))
+    elif args.format == "markdown":
+        print(_render_markdown(results, total))
     else:
         color = sys.stdout.isatty() and not args.no_color
         print(f"repo-doctor — {root}\n")
