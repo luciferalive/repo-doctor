@@ -30,6 +30,7 @@ pip install git+https://github.com/luciferalive/repo-doctor.git
 repo-doctor                    # check the current directory
 repo-doctor path/to/repo       # check another repo
 repo-doctor --format json      # machine-readable output
+repo-doctor --format markdown  # paste a score and checks table into a GitHub issue or PR
 repo-doctor --only readme --only license
 repo-doctor --skip security
 repo-doctor --min-score 80     # exit 1 if score < 80 (great for CI)

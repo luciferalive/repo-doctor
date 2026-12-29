@@ -61,6 +61,31 @@ def test_cli_json_output(tmp_path, capsys):
     assert "score" in data and isinstance(data["results"], list)
 
 
+def test_cli_markdown_output(tmp_path, capsys):
+    (tmp_path / "README.md").write_text("x" * 300)
+    code = main([str(tmp_path), "--format", "markdown", "--min-score", "60",
+                 "--only", "readme", "--only", "gitignore", "--only", "license"])
+    assert code == 1
+    out = capsys.readouterr().out
+    assert "Health score: 50/100" in out
+    assert "| PASS | README exists and has substance | README.md found (300 chars). |" in out
+    assert "| WARN | .gitignore present | No .gitignore." in out
+    assert "| FAIL | LICENSE file present | No license file." in out
+    assert "Add one so build artifacts" in out
+    assert "Continuous integration configured" not in out
+    assert str(tmp_path) not in out
+    assert "\x1b" not in out
+
+
+def test_cli_markdown_keeps_cells_on_one_line(tmp_path, capsys, monkeypatch):
+    from repo_doctor.core import Result
+
+    result = Result("style", "Style | docs", "warn", "Line one\nLine two", "Use A | B")
+    monkeypatch.setattr("repo_doctor.cli.run_checks", lambda *a, **kw: [result])
+    assert main([str(tmp_path), "--format", "markdown"]) == 0
+    assert r"| WARN | Style \| docs | Line one Line two | Use A \| B |" in capsys.readouterr().out
+
+
 def test_cli_min_score_exit_code(tmp_path):
     assert main([str(tmp_path), "--min-score", "90"]) == 1
     assert main([str(tmp_path), "--min-score", "0"]) == 0
